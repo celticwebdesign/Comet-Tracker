@@ -1,12 +1,12 @@
 name: Accuracy problem
-description: A comet position, date or brightness that doesn't match a published source
+description: A comet position, date, brightness, meteor shower or sky-chart position that doesn't match a published source
 labels: [accuracy]
 body:
   - type: input
     id: link
     attributes:
       label: Link to the moment
-      description: Use "Copy link" on the site so we see the same comet, date and time.
+      description: Use "Copy link" on the site so we see the same comet, date and time. For "Your sky tonight", also give a rough place (a nearby town is enough).
       placeholder: "?t=1986-02-09T11:00Z&c=1P"
     validations:
       required: true

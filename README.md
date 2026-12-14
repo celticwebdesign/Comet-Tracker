@@ -16,7 +16,7 @@
 
 <a href="https://sol-comet-tracker.netlify.app/?t=1986-03-20T00:00Z&c=1P"><img src="docs/images/hero.jpg" alt="Comet Tracker on 20 March 1986: Halley's Comet just past perihelion, with its gas and dust tails pointing away from the Sun, its orbit coloured above and below Earth's orbital plane, and a panel of facts" width="900"></a>
 
-A free, open-source comet simulator that runs in your browser. Scrub through time, from Halley's 1607 return to its 2134 one, and see where every comet is, how fast it's going and how bright it should look from Earth.
+A free, open-source comet simulator that runs in your browser. Scrub through time, from Halley's 1607 return to its 2134 one, and see where every comet is, how fast it's going and how bright it should look from Earth, then where to look for it in your own sky tonight.
 
 Sister project of **[Sol Eclipse Tracker](https://github.com/celticwebdesign/Sol-Eclipse-Tracker)**.
 
@@ -34,7 +34,7 @@ Sister project of **[Sol Eclipse Tracker](https://github.com/celticwebdesign/Sol
 - **Bright around now.** Each catalogue build adds the comets predicted to be brightest over the next two years, counting only times when they are well away from the Sun in our sky.
 - **Meteor showers and the comets that make them.** Eleven major showers, from the Quadrantids to the Ursids, each linked to its parent: Halley's dust makes two of them, Swift–Tuttle the Perseids, Tempel–Tuttle the Leonids, and two asteroids make the Quadrantids and Geminids. Pick one to watch Earth run through the dust stream where its orbit crosses the parent's. A banner shows which shower Earth is passing through, at any date. Each shower is also worked out from the parent's orbit alone, and the page says where that matches the real shower and where the dust has drifted.
 - **Your sky tonight.** Choose a place (by browser location or latitude/longitude; kept in your browser only, never sent anywhere or put in links). Get an all-sky chart with stars, constellations, planets, the Moon, comets with their tails and active meteor radiants, plus a list of the comets and showers worth looking for that night: best time, how high, which direction, which constellation, and the Moon's interference.
-- **Facts at any moment.** Distance from the Sun and Earth, speed, estimated brightness (naked eye, binoculars or telescope), angle from the Sun in our sky, perihelion and period.
+- **Facts at any moment.** Distance from the Sun and Earth, speed, brightness (naked eye, binoculars or telescope; from observed light curves for the famous past comets), angle from the Sun in our sky, perihelion and period.
 - **Time machine.** Play, reverse, real time up to 10 years a second, jump to the previous or next perihelion, or type any date. Share any moment with a link such as `?t=1986-02-09T11:00Z&c=1P`.
 
 ## Quick start
