@@ -1,36 +1,99 @@
-# Comet Tracker
+<div align="center">
 
-Follow comets through the solar system in 3D: Halley, Hale–Bopp, NEOWISE, the interstellar visitors and the comets in the sky around now. Sister project to [Sol Eclipse Tracker](https://sol-eclipse-tracker.netlify.app).
+# ☄️ Comet Tracker
+
+[![CI](https://github.com/celticwebdesign/Comet-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/celticwebdesign/Comet-Tracker/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![Built with Three.js](https://img.shields.io/badge/built%20with-three.js-black.svg)](https://threejs.org)
+[![Orbits from JPL](https://img.shields.io/badge/orbits-JPL%20Horizons-1f6feb.svg)](https://ssd.jpl.nasa.gov/horizons/)
+
+### Follow comets through the solar system in 3D, and watch them light up as they come in to the Sun.
+
+*Comets spend most of their lives in the dark. This shows you the few months when they don't.*
+
+<img src="docs/images/hero.jpg" alt="Comet Tracker on 20 March 1986: Halley's Comet just past perihelion, with its gas and dust tails pointing away from the Sun, its orbit coloured above and below Earth's orbital plane, and a panel of facts" width="900">
+
+A free, open-source comet simulator that runs in your browser. Scrub through time, from Halley's 1607 return to its 2134 one, and see where every comet is, how fast it's going and how bright it should look from Earth.
+
+Sister project of **[Sol Eclipse Tracker](https://github.com/celticwebdesign/Sol-Eclipse-Tracker)**.
+
+</div>
+
+---
+
+## What it does
+
+- **3D solar system.** The Sun, the eight planets and every comet in the catalogue, positioned from JPL orbits. 1 unit = 1 AU; zoom from Mercury's orbit out past Neptune.
+- **Orbits that show their tilt.** Each comet's orbit is coloured above and below Earth's orbital plane, so you can see the steep, often backwards paths that comets take compared with the planets.
+- **Gas and dust tails.** The blue gas tail points straight away from the Sun; the yellow dust tail curves back along the orbit. Both grow as the comet gets closer to the Sun (lengths are illustrative).
+- **Famous comets, with their stories.** Halley, Encke, Tempel 1 (Deep Impact), 67P (Rosetta), Wild 2 (Stardust), Swift–Tuttle (the Perseids), Hale–Bopp, Hyakutake, McNaught, Lovejoy, NEOWISE, the "green comet" ZTF, Tsuchinshan–ATLAS and more.
+- **Interstellar visitors.** ʻOumuamua, 2I/Borisov and 3I/ATLAS on their open paths through the solar system, never to return.
+- **Bright around now.** Each catalogue build adds the comets predicted to be brightest over the next two years, counting only times when they are well away from the Sun in our sky.
+- **Facts at any moment.** Distance from the Sun and Earth, speed, estimated brightness (naked eye, binoculars or telescope), angle from the Sun in our sky, perihelion and period.
+- **Time machine.** Play, reverse, real time up to 10 years a second, jump to the previous or next perihelion, or type any date. Share any moment with a link such as `?t=1986-02-09T11:00Z&c=1P`.
+
+## Quick start
 
 ```bash
+git clone https://github.com/celticwebdesign/Comet-Tracker.git
+cd Comet-Tracker
 npm install
-npm run dev               # local dev server (port 5181 via .claude/launch.json)
+npm run dev               # local dev server
 npm run build             # production build into dist/
-npm run build:catalogue   # re-fetch public/data/comets.json from JPL (also picks the "bright around now" comets)
-npm run test:kepler       # orbit solver vs classical Kepler; continuity across e = 1
-npm run check:comets      # site positions vs JPL Horizons
+npm run test:kepler       # orbit solver vs the classical Kepler equations
+npm run check:comets      # site positions vs JPL Horizons (needs internet)
+npm run build:catalogue   # re-fetch public/data/comets.json from JPL (needs internet)
 ```
+
+No accounts or API keys needed. It's a static site: deploy `dist/` anywhere. `netlify.toml` is included.
+
+## How accurate is it?
+
+Comet orbits change: Jupiter pulls them about, and gas jetting off the nucleus pushes them. So instead of one orbit per comet, the catalogue stores JPL Horizons' **osculating elements** at regular dates: yearly for periodic comets, every 10 days around close passes by Jupiter, monthly for one-time visitors. The page uses the set nearest in time and solves the orbit from it.
+
+`npm run check:comets` compares the result with JPL Horizons' full numerical integration:
+
+| Check | Result |
+|---|---|
+| Halley at its 1607, 1910, 1986 and 2061 returns | within 2′ as seen from Earth (most within seconds of arc) |
+| 67P before and during its 1959 close pass by Jupiter | within 30″ |
+| Lovejoy grazing the Sun's surface, 0.006 AU from its centre | within 0.2″ |
+| ʻOumuamua, 2I/Borisov and 3I/ATLAS | within 0.1″ |
+| All 23 test positions | within 0.1° |
+
+Known simplifications: outside the years fetched for each comet, positions are a two-body estimate (the page says so). Brightness uses the standard comet formula with JPL's M1/K1 values and is often wrong by a magnitude or more: comets are unpredictable. Tail lengths are illustrative.
 
 ## How it works
 
 | File | What it does |
 |---|---|
-| `src/kepler.js` | Two-body orbits from q, e, tp with a universal-variable solver: ellipses, parabolas and hyperbolas in one code path |
-| `src/sky.js` | Planet positions (Astronomy Engine, rotated to the ecliptic), picking the nearest element set, comet brightness |
+| `src/kepler.js` | Two-body orbits from perihelion distance, eccentricity and perihelion time, with a universal-variable solver: ellipses, parabolas and hyperbolas in one code path |
+| `src/sky.js` | Planet positions (Astronomy Engine, rotated to the ecliptic), choosing the nearest element set, comet brightness |
 | `src/comets.js` | The hand-picked comets and their stories |
-| `src/scene.js` | Three.js scene, 1 unit = 1 AU; orbits coloured above/below the ecliptic; illustrative gas and dust tails |
-| `src/main.js` | Time controls, `?t=` and `?c=` links, info panel, comet list |
-| `src/dates.js` | Calendar helpers, copied from Sol Eclipse Tracker |
-| `scripts/build-catalogue.mjs` | JPL SBDB + Horizons → `public/data/comets.json` |
+| `src/scene.js` | Three.js scene; orbits, tails, labels and camera views |
+| `src/main.js` | Time controls, links, facts panel and comet list |
+| `src/dates.js` | Calendar helpers (Julian before 1582), shared with Sol Eclipse Tracker |
+| `scripts/build-catalogue.mjs` | JPL Small-Body Database + Horizons → `public/data/comets.json` |
 
-Each comet carries osculating elements from JPL Horizons at regular epochs: yearly for periodic comets (every 10 days around close passes by Jupiter), monthly for one-time visitors. The page uses the set nearest in time, so the planets' pull and the comets' own gas jets are included in the orbits.
+Built with [Vite](https://vite.dev), [Three.js](https://threejs.org) and [Astronomy Engine](https://github.com/cosinekitty/astronomy).
 
-## Accuracy
+## Roadmap
 
-`npm run check:comets` compares 21 positions with JPL Horizons. Covered: Halley from 1607 to 2061, 67P before and during its 1959 Jupiter pass, sungrazer Lovejoy, and all three interstellar objects. All are within 0.1° as seen from Earth; most are within a few arcseconds. Outside each comet's data span, the page says the position is an estimate.
+- Meteor showers and the comets that make them (in progress)
+- Your sky tonight: where to look for each comet from your location
+- A "bright now" list that refreshes itself
 
-Brightness uses the standard comet formula with JPL's M1/K1 values, and is often wrong by a magnitude or more. The tails show direction (gas straight away from the Sun, dust curving back along the orbit), but their lengths are illustrative.
+Ideas welcome: open a [feature request](https://github.com/celticwebdesign/Comet-Tracker/issues/new/choose).
 
-## Data
+## Contributing
 
-[JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html), [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), [Astronomy Engine](https://github.com/cosinekitty/astronomy) (MIT).
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). For security issues, see [SECURITY.md](SECURITY.md).
+
+## Credits and data
+
+- Comet orbits and physical data: [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and the [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html), NASA/JPL-Caltech.
+- Planet positions: [Astronomy Engine](https://github.com/cosinekitty/astronomy) by Don Cross (MIT).
+
+## Licence
+
+[MIT](LICENSE) © 2026 Darren Stevens

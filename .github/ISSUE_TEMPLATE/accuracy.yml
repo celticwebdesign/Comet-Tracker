@@ -1,0 +1,25 @@
+name: Accuracy problem
+description: A comet position, date or brightness that doesn't match a published source
+labels: [accuracy]
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Link to the moment
+      description: Use "Copy link" on the site so we see the same comet, date and time.
+      placeholder: "?t=1986-02-09T11:00Z&c=1P"
+    validations:
+      required: true
+  - type: textarea
+    id: shows
+    attributes:
+      label: What the site shows vs. what you expected
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source you compared against
+      placeholder: e.g. a JPL Horizons query, MPC ephemeris or COBS observations
+    validations:
+      required: true

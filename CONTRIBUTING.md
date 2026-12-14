@@ -1,0 +1,31 @@
+# Contributing
+
+Thanks for your interest! Bug reports, accuracy checks, ideas and pull requests are all welcome.
+
+## Getting started
+
+```bash
+npm install
+npm run dev
+```
+
+## Before opening a pull request
+
+- `npm run test:kepler` must pass. It checks the orbit solver against the classical Kepler
+  equations for every orbit shape.
+- If you change orbits or the comet list, run `npm run build:catalogue` and then
+  `npm run check:comets`, which compares positions with JPL Horizons. Both need internet access;
+  responses are cached in `scripts/.cache`.
+- `npm run build` must succeed.
+- Keep the maths in pure modules (no DOM or Three.js) so it can be checked in Node, as
+  `src/kepler.js` and `src/sky.js` are.
+- Describe *how you verified* any astronomical claim (JPL Horizons, the MPC, a published paper).
+
+## Adding a comet
+
+Add an entry to `src/comets.js` (designation, years to fetch and a short story), then rebuild
+the catalogue. Stories should be short, plain and checkable.
+
+## Code style
+
+Plain modern JavaScript (ES modules), small focused files, comments that explain *why*.
