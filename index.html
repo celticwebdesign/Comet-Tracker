@@ -93,6 +93,38 @@
       </section>
     </aside>
 
+    <section class="card sky-card">
+      <div class="card-head">
+        <h2>Your sky tonight</h2>
+        <span id="loc-where" class="sub"></span>
+        <div class="loc-controls">
+          <button id="loc-gps" type="button">Use my location</button>
+          <form id="loc-form" class="loc-form">
+            <label>Lat <input id="loc-lat" inputmode="decimal" placeholder="50.26" aria-label="Latitude, north positive" /></label>
+            <label>Lon <input id="loc-lon" inputmode="decimal" placeholder="-5.05" aria-label="Longitude, east positive" /></label>
+            <button type="submit">Set</button>
+          </form>
+          <button id="loc-clear" type="button" hidden>Forget place</button>
+        </div>
+      </div>
+      <p id="loc-msg" class="sub"></p>
+      <p id="sky-empty" class="sky-empty">Choose a place to see where to look for each comet and meteor shower tonight, with an all-sky chart. Your place is kept in this browser only: it is never sent anywhere or put in shared links.</p>
+      <div id="sky-body" class="sky-grid" hidden>
+        <figure class="sky-chart-wrap">
+          <canvas id="sky-chart" class="sky-chart" aria-label="All-sky chart: the sky overhead at the time shown, with comets, planets and meteor-shower radiants"></canvas>
+          <figcaption id="sky-note" class="sub"></figcaption>
+        </figure>
+        <div class="tonight">
+          <p id="night-info" class="night-info"></p>
+          <div class="mini">Comets you could see</div>
+          <ul id="t-comets" class="tonight-list"></ul>
+          <div class="mini">Meteor showers</div>
+          <ul id="t-showers" class="tonight-list"></ul>
+          <p class="sub">Click a comet to see it on the chart at its best time. Brightness is an estimate; altitudes ignore the slight lift from the air near the horizon.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="card list-card">
       <div class="card-head"><h2>Comets</h2><span class="sub">Click one to select it</span></div>
       <div id="lists"></div>
@@ -104,6 +136,7 @@
     <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html">JPL Small-Body Database</a>
     (osculating elements, switched to the nearest epoch, so the planets' pull is included).
     Planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>.
+    Stars and constellation lines: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> © 2015 Olaf Frohn (BSD licence), from Hipparcos.
     Meteor showers: <a href="https://www.imo.net">International Meteor Organization</a> 2026 calendar.
     Brightness is the standard comet formula and often wrong by a magnitude or more: comets are unpredictable.
     Sister site: <a href="https://sol-eclipse-tracker.netlify.app">Sol Eclipse Tracker</a>.

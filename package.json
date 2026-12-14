@@ -10,7 +10,9 @@
     "build:catalogue": "node scripts/build-catalogue.mjs",
     "test:kepler": "node scripts/test-kepler.mjs",
     "check:comets": "node scripts/check-comets.mjs",
-    "check:showers": "node scripts/check-showers.mjs"
+    "check:showers": "node scripts/check-showers.mjs",
+    "build:stars": "node scripts/build-stars.mjs",
+    "check:sky": "node scripts/check-sky.mjs"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",

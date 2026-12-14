@@ -20,13 +20,13 @@ function peakIn(s, y) {
   return peakCache.get(key);
 }
 /** Next peak after ms (a peak counts as current for 12 hours after). */
-function nextPeakCached(s, ms) {
+export function nextPeakCached(s, ms) {
   const y = new Date(ms).getUTCFullYear();
   for (const yy of [y - 1, y, y + 1, y + 2]) { const t = peakIn(s, yy); if (t >= ms - DAY / 2) return t; }
   return peakIn(s, y + 1);
 }
 /** The shower's activity window that contains ms, with its peak, or null. */
-function activeAt(s, ms) {
+export function activeAt(s, ms) {
   const y = new Date(ms).getUTCFullYear();
   for (const yy of [y - 1, y, y + 1]) {
     const p = peakIn(s, yy);

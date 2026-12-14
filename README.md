@@ -33,6 +33,7 @@ Sister project of **[Sol Eclipse Tracker](https://github.com/celticwebdesign/Sol
 - **Interstellar visitors.** ʻOumuamua, 2I/Borisov and 3I/ATLAS on their open paths through the solar system, never to return.
 - **Bright around now.** Each catalogue build adds the comets predicted to be brightest over the next two years, counting only times when they are well away from the Sun in our sky.
 - **Meteor showers and the comets that make them.** Eleven major showers, from the Quadrantids to the Ursids, each linked to its parent: Halley's dust makes two of them, Swift–Tuttle the Perseids, Tempel–Tuttle the Leonids, and two asteroids make the Quadrantids and Geminids. Pick one to watch Earth run through the dust stream where its orbit crosses the parent's. A banner shows which shower Earth is passing through, at any date. Each shower is also worked out from the parent's orbit alone, and the page says where that matches the real shower and where the dust has drifted.
+- **Your sky tonight.** Choose a place (by browser location or latitude/longitude; kept in your browser only, never sent anywhere or put in links). Get an all-sky chart with stars, constellations, planets, the Moon, comets with their tails and active meteor radiants, plus a list of the comets and showers worth looking for that night: best time, how high, which direction, which constellation, and the Moon's interference.
 - **Facts at any moment.** Distance from the Sun and Earth, speed, estimated brightness (naked eye, binoculars or telescope), angle from the Sun in our sky, perihelion and period.
 - **Time machine.** Play, reverse, real time up to 10 years a second, jump to the previous or next perihelion, or type any date. Share any moment with a link such as `?t=1986-02-09T11:00Z&c=1P`.
 
@@ -47,6 +48,7 @@ npm run build             # production build into dist/
 npm run test:kepler       # orbit solver vs the classical Kepler equations
 npm run check:showers     # meteor showers from their parents' orbits vs observed showers
 npm run check:comets      # site positions vs JPL Horizons (needs internet)
+npm run check:sky         # "Your sky tonight": alt/az, comet directions and night times (needs internet once)
 npm run build:catalogue   # re-fetch public/data/comets.json from JPL (needs internet)
 ```
 
@@ -77,6 +79,8 @@ Comet orbits change: Jupiter pulls them about, and gas jetting off the nucleus p
 
 The Taurids and Orionids match their parents' present orbits only roughly (peak within 5 days, radiant 4–12° off). Their dust left Encke and Halley thousands of years ago and has drifted, and the page says so.
 
+`npm run check:sky` checks the "Your sky tonight" maths: altitude and azimuth match Astronomy Engine exactly for the Sun, Moon, planets and stars; comet directions match JPL Horizons to within 1′ (Halley, NEOWISE, Hyakutake, 46P, 3I); sunset and darkness times match to the minute, including the midnight Sun and polar night.
+
 Known simplifications: outside the years fetched for each comet, positions are a two-body estimate (the page says so). Brightness uses the standard comet formula with JPL's M1/K1 values and is often wrong by a magnitude or more: comets are unpredictable. Tail lengths are illustrative.
 
 ## How it works
@@ -88,6 +92,8 @@ Known simplifications: outside the years fetched for each comet, positions are a
 | `src/comets.js` | The hand-picked comets and their stories |
 | `src/showers.js` | Meteor showers (IMO data) and where Earth's orbit crosses each parent's orbit |
 | `src/showerui.js` | Showers card, "passing through" banner, dust stream in 3D |
+| `src/localsky.js` | The sky from one place: alt/az, darkness, best times, Moon, meteor rates |
+| `src/skyui.js` | "Your sky tonight" card: place, all-sky chart, tonight's list |
 | `src/scene.js` | Three.js scene; orbits, tails, labels and camera views |
 | `src/main.js` | Time controls, links, facts panel and comet list |
 | `src/dates.js` | Calendar helpers (Julian before 1582), shared with Sol Eclipse Tracker |
@@ -97,7 +103,6 @@ Built with [Vite](https://vite.dev), [Three.js](https://threejs.org) and [Astron
 
 ## Roadmap
 
-- Your sky tonight: where to look for each comet from your location
 - A "bright now" list that refreshes itself
 
 Ideas welcome: open a [feature request](https://github.com/celticwebdesign/Comet-Tracker/issues/new/choose).
@@ -110,6 +115,7 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Fo
 
 - Comet orbits and physical data: [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and the [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html), NASA/JPL-Caltech.
 - Meteor showers: [International Meteor Organization](https://www.imo.net) 2026 Meteor Shower Calendar (Table 5).
+- Stars and constellation lines: [d3-celestial](https://github.com/ofrohn/d3-celestial), Copyright (c) 2015 Olaf Frohn (BSD 3-clause; full notice in [LICENSE-d3-celestial.txt](LICENSE-d3-celestial.txt)), from the Hipparcos catalogue.
 - Planet positions: [Astronomy Engine](https://github.com/cosinekitty/astronomy) by Don Cross (MIT).
 
 ## Licence

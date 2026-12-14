@@ -3,6 +3,7 @@ import { periodDays } from './kepler.js';
 import { formatDate, toIsoLike, parseIsoLike, yearOf } from './dates.js';
 import { planetPos, jdToMs, msToJD } from './sky.js';
 import { ShowerUI } from './showerui.js';
+import { SkyCard } from './skyui.js';
 
 const $ = (id) => document.getElementById(id);
 const DAY = 86400e3;
@@ -41,6 +42,7 @@ let selectedId = null;
 let scene = null;
 let states = {};
 let showers = null;
+let skyCard = null;
 
 /**
  * Perihelion times of a comet, from its element sets: each set names the perihelion nearest its
@@ -242,13 +244,16 @@ function loop(now) {
   states = scene.update(sim.ms, selectedId);
   if (frame % 6 === 0) renderInfo();
   if (frame % 15 === 0) { updateListValues(); showers?.frame(sim.ms); }
+  if (frame % 4 === 0) skyCard?.frame(sim.ms);
   frame++;
 }
 
 // ---------- Start ----------
 async function start() {
-  const res = await fetch('/data/comets.json');
-  const data = await res.json();
+  const [data, skyData] = await Promise.all([
+    fetch('/data/comets.json').then((r) => r.json()),
+    fetch('/data/sky.json').then((r) => r.json()),
+  ]);
   comets = data.comets;
   byId = Object.fromEntries(comets.map((c) => [c.id, c]));
   $('built').textContent = `Comet data fetched ${formatDate(Date.parse(data.built))}.`;
@@ -283,6 +288,12 @@ async function start() {
     if (showers.selected) setView('stream');
   }
   showers.frame(sim.ms);
+  skyCard = new SkyCard(comets, skyData, {
+    selectedId: () => selectedId,
+    selectComet: (cid) => { showers.clear(); select(cid); },
+    setTime: (ms) => { sim.ms = ms; setPlaying(false); updateWhenInput(true); },
+    selectShower: (sid) => showers.select(sid),
+  });
 }
 
 setPlaying(sim.playing);
