@@ -144,6 +144,7 @@ export class Scene3D {
     this.addRings();
     this.addPlanets();
     this.addComets();
+    this.addStream();
 
     this.resize();
     new ResizeObserver(() => this.resize()).observe(container);
@@ -261,6 +262,79 @@ export class Scene3D {
     g.computeBoundingSphere();
   }
 
+  /** Dust-stream particles and the crossing marker for the selected meteor shower (hidden until set). */
+  addStream() {
+    const n = 9000;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    this.stream = new THREE.Points(g, new THREE.PointsMaterial({
+      size: 2, sizeAttenuation: false, vertexColors: true, transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false, map: dotTexture(),
+    }));
+    this.stream.visible = false;
+    this.stream.frustumCulled = false;
+    this.scene.add(this.stream);
+    const ring = document.createElement('canvas');
+    ring.width = ring.height = 64;
+    const c = ring.getContext('2d');
+    c.strokeStyle = '#ffcf66'; c.lineWidth = 4;
+    c.beginPath(); c.arc(32, 32, 26, 0, Math.PI * 2); c.stroke();
+    this.crossMarker = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(ring), sizeAttenuation: false, depthTest: false, transparent: true }));
+    this.crossMarker.scale.set(0.035, 0.035, 1);
+    this.crossMarker.visible = false;
+    this.scene.add(this.crossMarker);
+    this.crossLabel = this.label('', 'label-cross');
+    this.crossLabel.style.display = 'none';
+  }
+
+  /**
+   * Shows the dust stream of a meteor shower: particles spread around the parent's whole orbit
+   * (old dust has had time to spread out), brightest near where Earth crosses it.
+   * el: parent's orbit; crossing: from showers.streamCrossings (pos in ecliptic AU); width: the
+   * stream's spread as a fraction of the distance from the Sun. Pass null to hide.
+   */
+  setStream(el, crossing, labelText, width = 0.02) {
+    const show = Boolean(el && crossing);
+    this.stream.visible = show;
+    this.crossMarker.visible = show;
+    this.crossing = show ? toThree(crossing.pos) : null;
+    this.crossLabel.textContent = labelText ?? '';
+    if (!show) return;
+    this.crossMarker.position.copy(this.crossing);
+    const axes = orbitAxes(el);
+    const { points } = orbitPoints(el, { n: 4000, maxR: 40, axes });
+    const pos = this.stream.geometry.attributes.position, col = this.stream.geometry.attributes.color;
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+    const tint = new THREE.Color('#ffc98a');
+    for (let k = 0; k < pos.count; k++) {
+      // Sample along the orbit, weighted toward the stretch near the crossing.
+      const nearX = k % 3 === 0;
+      let idx = Math.floor(rnd() * points.length);
+      if (nearX) {
+        let bi = 0, bd = Infinity;
+        for (let j = 0; j < points.length; j += 8) {
+          const q = points[j];
+          const d = (q[0] - crossing.pos[0]) ** 2 + (q[1] - crossing.pos[1]) ** 2 + (q[2] - crossing.pos[2]) ** 2;
+          if (d < bd) { bd = d; bi = j; }
+        }
+        idx = Math.max(0, Math.min(points.length - 1, bi + Math.round(gauss() * 60)));
+      }
+      const p = points[idx];
+      const r = Math.hypot(p[0], p[1], p[2]);
+      const w = width * r;
+      const v = toThree([p[0] + gauss() * w, p[1] + gauss() * w, p[2] + gauss() * w * 0.5]);
+      pos.setXYZ(k, v.x, v.y, v.z);
+      const d = v.distanceTo(this.crossing);
+      const b = 0.18 + 0.7 * Math.exp(-d * 3);
+      col.setXYZ(k, tint.r * b, tint.g * b, tint.b * b);
+    }
+    pos.needsUpdate = true;
+    col.needsUpdate = true;
+  }
+
   /** Camera presets. */
   setView(name, selectedPos) {
     this.follow = name === 'follow';
@@ -268,6 +342,13 @@ export class Scene3D {
     if (name === 'inner') { t.set(0, 0, 0); this.camera.position.set(0.6, 2.6, 3.8); }
     if (name === 'outer') { t.set(0, 0, 0); this.camera.position.set(8, 30, 48); }
     if (name === 'above') { t.set(0, 0, 0); this.camera.position.set(0, 7, 0.001); }
+    if (name === 'stream' && this.crossing) {
+      // Look along Earth's orbit at the crossing, from a little above and outside.
+      const p = this.crossing;
+      const out = p.clone().normalize();
+      t.copy(p);
+      this.camera.position.copy(p).addScaledVector(out, 0.55).add(new THREE.Vector3(0, 0.35, 0));
+    }
     if (name === 'follow' && selectedPos) {
       const p = toThree(selectedPos);
       const d = Math.max(0.25, Math.min(3, p.length() * 0.6));
@@ -295,7 +376,7 @@ export class Scene3D {
       v.head.position.copy(P);
       v.nucleus.position.copy(P);
       v.nucleus.material.color.set(sel ? '#ffffff' : '#9fb4d8');
-      const act = activity(v.comet, st.r);
+      const act = v.comet.kind === 'asteroid' ? { fade: 0, length: 0 } : activity(v.comet, st.r);
       const s = 0.012 + 0.05 * Math.min(1, act.length * 1.5) * act.fade;
       v.head.scale.set(s, s, 1);
       v.head.visible = act.fade > 0;
@@ -327,6 +408,7 @@ export class Scene3D {
       if (visible) el.style.transform = `translate(${((p.x + 1) / 2) * w + dx}px, ${((1 - p.y) / 2) * h + dy}px)`;
     };
     put(this.sunLabel, new THREE.Vector3(0, 0, 0));
+    if (this.crossing) put(this.crossLabel, this.crossing, true, 14, 10); else this.crossLabel.style.display = 'none';
     for (const r of this.rings) put(r.el, new THREE.Vector3(r.r * Math.SQRT1_2, 0, r.r * Math.SQRT1_2), r.r < camDist * 1.5 && r.r > camDist * 0.04, 2, 2);
     for (const p of this.planets) {
       const outer = ['Jupiter', 'Saturn', 'Uranus', 'Neptune'].includes(p.body);

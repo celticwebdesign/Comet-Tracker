@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "build:catalogue": "node scripts/build-catalogue.mjs",
     "test:kepler": "node scripts/test-kepler.mjs",
-    "check:comets": "node scripts/check-comets.mjs"
+    "check:comets": "node scripts/check-comets.mjs",
+    "check:showers": "node scripts/check-showers.mjs"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",

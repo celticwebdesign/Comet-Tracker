@@ -19,6 +19,7 @@
       <div id="utc" class="utc">—</div>
       <div id="local" class="local">—</div>
     </div>
+    <button id="banner" class="banner" type="button" hidden></button>
   </header>
 
   <section class="controls" aria-label="Time controls">
@@ -28,6 +29,7 @@
       <select id="speed">
         <option value="1">Real time</option>
         <option value="3600">1 hour / s</option>
+        <option value="21600">6 hours / s</option>
         <option value="86400" selected>1 day / s</option>
         <option value="604800">1 week / s</option>
         <option value="2592000">1 month / s</option>
@@ -53,13 +55,14 @@
           <button data-view="outer">Outer planets</button>
           <button data-view="above">From above</button>
           <button data-view="follow">Follow comet</button>
+          <button data-view="stream" class="stream-only">Dust stream</button>
         </div>
       </div>
       <div id="three" class="three">
         <div id="labels" class="labels"></div>
         <div id="loading" class="loading">Loading comet orbits…</div>
         <div class="legend">
-          <div><i class="sw above"></i> orbit above Earth's orbital plane · <i class="sw below"></i> below · <i class="sw ion"></i> gas tail · <i class="sw dust"></i> dust tail</div>
+          <div><i class="sw above"></i> orbit above Earth's orbital plane · <i class="sw below"></i> below · <i class="sw ion"></i> gas tail · <i class="sw dust"></i> dust tail<span class="stream-only"> · <i class="sw stream"></i> meteor dust stream</span></div>
           <div class="note">Positions from JPL orbits. Planet and comet dots and the tails are not to scale (tails are illustrative). Drag to rotate, scroll to zoom, click a comet's name to select it.</div>
         </div>
       </div>
@@ -71,10 +74,16 @@
         <dl id="c-facts"></dl>
         <p id="c-warn" class="warn" hidden></p>
         <p id="c-story" class="story"></p>
+        <p id="c-showers" class="c-showers" hidden></p>
         <div class="info-buttons">
           <button id="btn-peri">Go to perihelion</button>
           <button id="btn-follow">Follow it</button>
         </div>
+      </section>
+      <section class="card showers-card">
+        <div class="card-head"><h2>Meteor showers</h2><span class="sub">Earth running into a comet's dust</span></div>
+        <div id="s-info" class="s-info" hidden></div>
+        <ul id="s-list" class="shower-list"></ul>
       </section>
     </aside>
 
@@ -89,6 +98,7 @@
     <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html">JPL Small-Body Database</a>
     (osculating elements, switched to the nearest epoch, so the planets' pull is included).
     Planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>.
+    Meteor showers: <a href="https://www.imo.net">International Meteor Organization</a> 2026 calendar.
     Brightness is the standard comet formula and often wrong by a magnitude or more: comets are unpredictable.
     Sister site: <a href="https://sol-eclipse-tracker.netlify.app">Sol Eclipse Tracker</a>.
     <span id="built"></span>

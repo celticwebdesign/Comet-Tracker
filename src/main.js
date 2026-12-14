@@ -2,6 +2,7 @@ import { Scene3D, shortName } from './scene.js';
 import { periodDays } from './kepler.js';
 import { formatDate, toIsoLike, parseIsoLike, yearOf } from './dates.js';
 import { planetPos, jdToMs, msToJD } from './sky.js';
+import { ShowerUI } from './showerui.js';
 
 const $ = (id) => document.getElementById(id);
 const DAY = 86400e3;
@@ -39,13 +40,17 @@ let byId = {};
 let selectedId = null;
 let scene = null;
 let states = {};
+let showers = null;
 
 /**
  * Perihelion times of a comet, from its element sets: each set names the perihelion nearest its
  * epoch, so group close values and keep the one from the set whose epoch is nearest to it.
  */
 function perihelia(comet) {
-  const rows = comet.sets.map((s) => ({ tp: s[6], q: s[1], off: Math.abs(s[0] - s[6]) })).sort((a, b) => a.tp - b.tp);
+  // Only sets from within about a year of their perihelion: far from the Sun, the osculating
+  // perihelion time wanders (Jupiter tugs the Sun about) and would add stray dates.
+  const near = comet.sets.filter((s) => Math.abs(s[0] - s[6]) <= 400);
+  const rows = (near.length ? near : comet.sets).map((s) => ({ tp: s[6], q: s[1], off: Math.abs(s[0] - s[6]) })).sort((a, b) => a.tp - b.tp);
   const out = [];
   for (const r of rows) {
     const last = out[out.length - 1];
@@ -55,7 +60,7 @@ function perihelia(comet) {
 }
 
 function kindLabel(c) {
-  return { periodic: 'periodic comet', 'long-period': 'long-period comet', hyperbolic: 'one-time visitor', interstellar: 'interstellar' }[c.kind] ?? c.kind;
+  return { periodic: 'periodic comet', 'long-period': 'long-period comet', hyperbolic: 'one-time visitor', interstellar: 'interstellar', asteroid: 'asteroid' }[c.kind] ?? c.kind;
 }
 
 function select(id, { jump = false } = {}) {
@@ -71,6 +76,12 @@ function select(id, { jump = false } = {}) {
   $('c-story').textContent = c.story ?? (c.now
     ? `Predicted to be at its brightest around ${formatDate(Date.parse(c.now.peakDate))}, at about magnitude ${c.now.peakMag} (estimate from JPL's brightness parameters; comets often do better or worse than predicted).`
     : '');
+  // Meteor showers from this comet's dust (set here, not in renderInfo, which redraws constantly).
+  const list = showers ? showers.showersOf(id) : [];
+  const box = $('c-showers');
+  box.hidden = !list.length;
+  box.innerHTML = list.length ? `Its dust makes the ${list.map((x) => `<a href="#" data-shower="${x.id}">${x.name}</a>`).join(' and ')}.` : '';
+  box.querySelectorAll('[data-shower]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); showers.select(a.dataset.shower, { jump: true }); }));
   if (jump) goToPerihelion(0);
   renderInfo(true);
 }
@@ -138,8 +149,9 @@ function renderInfo() {
 function buildLists() {
   const groups = [
     ['Bright around now <small>(predicted when the data was fetched)</small>', comets.filter((c) => c.now).sort((a, b) => a.now.peakDate.localeCompare(b.now.peakDate))],
-    ['Famous comets', comets.filter((c) => !c.now && c.kind !== 'interstellar')],
+    ['Famous comets', comets.filter((c) => !c.now && c.kind !== 'interstellar' && c.kind !== 'asteroid')],
     ['Interstellar visitors', comets.filter((c) => c.kind === 'interstellar')],
+    ['Asteroids that make meteor showers', comets.filter((c) => c.kind === 'asteroid')],
   ];
   const root = $('lists');
   root.innerHTML = '';
@@ -158,8 +170,8 @@ function buildLists() {
         ? `Brightest ≈ mag ${c.now.peakMag} around ${formatDate(Date.parse(c.now.peakDate))}`
         : `${kindLabel(c)} · perihelia ${peri.length > 1 ? `${yearOf(jdToMs(peri[0].tp))}–${yearOf(jdToMs(peri[peri.length - 1].tp))}` : formatDate(jdToMs(peri[0].tp))}`;
       li.innerHTML = `<span class="what">${c.name}<small>${sub}</small></span><span class="mag" data-mag></span>`;
-      li.addEventListener('click', () => select(c.id, { jump: true }));
-      li.addEventListener('keydown', (e) => { if (e.key === 'Enter') select(c.id, { jump: true }); });
+      li.addEventListener('click', () => { showers?.clear(); select(c.id, { jump: true }); });
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter') { showers?.clear(); select(c.id, { jump: true }); } });
       ul.appendChild(li);
     }
     box.appendChild(ul);
@@ -195,7 +207,7 @@ $('when').addEventListener('change', (e) => {
   if (Number.isFinite(ms)) { sim.ms = ms; setPlaying(false); }
 });
 $('btn-link').addEventListener('click', async () => {
-  const url = `${location.origin}${location.pathname}?t=${toIsoLike(sim.ms)}&c=${encodeURIComponent(selectedId)}`;
+  const url = `${location.origin}${location.pathname}?t=${toIsoLike(sim.ms)}&c=${encodeURIComponent(selectedId)}${showers?.selected ? `&s=${showers.selected}` : ''}`;
   history.replaceState(null, '', url);
   try { await navigator.clipboard.writeText(url); $('btn-link').textContent = 'Copied!'; } catch { $('btn-link').textContent = 'Link in address bar'; }
   setTimeout(() => { $('btn-link').textContent = 'Copy link'; }, 1500);
@@ -229,7 +241,7 @@ function loop(now) {
   if (!scene) return;
   states = scene.update(sim.ms, selectedId);
   if (frame % 6 === 0) renderInfo();
-  if (frame % 15 === 0) updateListValues();
+  if (frame % 15 === 0) { updateListValues(); showers?.frame(sim.ms); }
   frame++;
 }
 
@@ -241,7 +253,7 @@ async function start() {
   byId = Object.fromEntries(comets.map((c) => [c.id, c]));
   $('built').textContent = `Comet data fetched ${formatDate(Date.parse(data.built))}.`;
   buildLists();
-  scene = new Scene3D($('three'), $('labels'), comets, { onPick: (id) => select(id) });
+  scene = new Scene3D($('three'), $('labels'), comets, { onPick: (id) => { showers?.clear(); select(id); } });
   $('loading').hidden = true;
 
   // Default: the comet named in the link; else the brightest comet at the shown time that is at
@@ -256,9 +268,21 @@ async function start() {
       .sort((a, b) => a.mag - b.mag)[0];
     id = best ? best.id : '1P';
   }
+  showers = new ShowerUI({ list: $('s-list'), info: $('s-info'), banner: $('banner') }, byId, {
+    scene,
+    getTime: () => sim.ms,
+    setTime: (ms, { speed, play }) => { sim.ms = ms; sim.dir = 1; setSpeed(speed); setPlaying(play); updateWhenInput(true); },
+    selectComet: (cid, opts) => select(cid, opts),
+    setView,
+  });
   select(id);
   states = scene.update(sim.ms, selectedId);
   setView('inner');
+  if (params.get('s')) {
+    showers.select(params.get('s'));
+    if (showers.selected) setView('stream');
+  }
+  showers.frame(sim.ms);
 }
 
 setPlaying(sim.playing);
