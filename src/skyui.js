@@ -139,6 +139,7 @@ export class SkyCard {
       const t = track(loc, night.sunset ?? from, night.sunrise ?? to, (f) => cometInSky(c, f), 10, sunMax);
       if (!t.best) continue;
       const at = cometInSky(c, skyFrame(loc, t.best.ms));
+      if (at.mag === null) continue;
       // Angle from the Sun, from the comet and Sun directions at the best time.
       const sun = skyFrame(loc, t.best.ms).body('Sun');
       const elong = Math.acos(Math.sin(at.alt * DEG) * Math.sin(sun.alt * DEG) + Math.cos(at.alt * DEG) * Math.cos(sun.alt * DEG) * Math.cos((at.az - sun.az) * DEG)) / DEG;

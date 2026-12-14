@@ -81,13 +81,14 @@ The Taurids and Orionids match their parents' present orbits only roughly (peak 
 
 `npm run check:sky` checks the "Your sky tonight" maths: altitude and azimuth match Astronomy Engine exactly for the Sun, Moon, planets and stars; comet directions match JPL Horizons to within 1′ (Halley, NEOWISE, Hyakutake, 46P, 3I); sunset and darkness times match to the minute, including the midnight Sun and polar night.
 
-Known simplifications: outside the years fetched for each comet, positions are a two-body estimate (the page says so). Brightness uses the standard comet formula with JPL's M1/K1 values and is often wrong by a magnitude or more: comets are unpredictable. Tail lengths are illustrative.
+Known simplifications: outside the years fetched for each comet, positions are a two-body estimate (the page says so). Brightness uses the standard comet formula, m = H + 5 log Δ + K log r. For the famous past comets (Hale–Bopp, Hyakutake, McNaught, Lovejoy 2011, NEOWISE, ZTF, Tsuchinshan–ATLAS) H and K come from observed light curves in [Seiichi Yoshida's Comet Catalog](http://www.aerith.net/comet/catalog/), fitted piece by piece through each apparition (`src/lightcurves.js`). JPL's M1/K1 put NEOWISE at magnitude 6 in early July 2020 and Hale–Bopp at 5 at its peak; the observed curves give about 1 and −0.7, as seen. Other comets use JPL's M1/K1 and can be wrong by a magnitude or more: comets are unpredictable. Within 0.05 AU of the Sun brightness is shown as unknown. Tail lengths are illustrative.
 
 ## How it works
 
 | File | What it does |
 |---|---|
 | `src/kepler.js` | Two-body orbits from perihelion distance, eccentricity and perihelion time, with a universal-variable solver: ellipses, parabolas and hyperbolas in one code path |
+| `src/lightcurves.js` | Observed light curves (Yoshida's Comet Catalog) for the famous past comets |
 | `src/sky.js` | Planet positions (Astronomy Engine, rotated to the ecliptic), choosing the nearest element set, comet brightness |
 | `src/comets.js` | The hand-picked comets and their stories |
 | `src/showers.js` | Meteor showers (IMO data) and where Earth's orbit crosses each parent's orbit |
@@ -116,6 +117,7 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Fo
 - Comet orbits and physical data: [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and the [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html), NASA/JPL-Caltech.
 - Meteor showers: [International Meteor Organization](https://www.imo.net) 2026 Meteor Shower Calendar (Table 5).
 - Stars and constellation lines: [d3-celestial](https://github.com/ofrohn/d3-celestial), Copyright (c) 2015 Olaf Frohn (BSD 3-clause; full notice in [LICENSE-d3-celestial.txt](LICENSE-d3-celestial.txt)), from the Hipparcos catalogue.
+- Observed comet light curves: [Seiichi Yoshida's Comet Catalog](http://www.aerith.net/comet/catalog/).
 - Planet positions: [Astronomy Engine](https://github.com/cosinekitty/astronomy) by Don Cross (MIT).
 
 ## Licence

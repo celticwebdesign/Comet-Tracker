@@ -107,12 +107,12 @@ function goToPerihelion(dir) {
 
 const fmtAU = (au) => (au < 0.1 ? `${au.toFixed(4)} AU <small>(${(au * 149.6).toFixed(1)} million km)</small>` : `${au.toFixed(au < 10 ? 2 : 1)} AU <small>(${Math.round(au * 149.6).toLocaleString()} million km)</small>`);
 
-function visibilityText(mag, elong) {
-  if (mag === null) return '—';
+function visibilityText(mag, elong, source) {
+  if (mag === null) return elong < 15 ? '— <small>(too close to the Sun to estimate)</small>' : '—';
   const m = mag.toFixed(1);
   let how = mag < 0 ? 'very bright' : mag < 5 ? 'naked eye' : mag < 6.5 ? 'naked eye, dark sky' : mag < 9 ? 'binoculars' : mag < 13 ? 'telescope' : 'large telescope';
   if (elong < 15) how = 'lost in the Sun\'s glare';
-  return `≈ ${m} <small>(${how}; estimate)</small>`;
+  return `≈ ${m} <small>(${how}; ${source === 'observed' ? 'from observations' : 'estimate'})</small>`;
 }
 
 /** Angle between the Sun and a comet in Earth's sky, in degrees. */
@@ -136,7 +136,7 @@ function renderInfo() {
     ['From the Sun', fmtAU(st.r)],
     ['From Earth', fmtAU(st.delta)],
     ['Speed', `${st.speedKms.toFixed(1)} km/s <small>around the Sun</small>`],
-    ['Brightness', visibilityText(st.mag, elong)],
+    ['Brightness', visibilityText(st.mag, elong, st.magSource)],
     ['Angle from Sun', `${elong.toFixed(0)}° <small>in our sky</small>`],
     ['Perihelion', nearest ? `${formatDate(jdToMs(nearest.tp))} <small>at ${nearest.q.toFixed(3)} AU</small>` : '—'],
     ['Orbit', P ? `every ${P / 365.25 < 200 ? (P / 365.25).toFixed(1) : Math.round(P / 365.25).toLocaleString()} years <small>(e = ${st.el.e.toFixed(3)})</small>` : `open (e = ${st.el.e.toFixed(st.el.e < 1.01 ? 4 : 2)}): not coming back`],

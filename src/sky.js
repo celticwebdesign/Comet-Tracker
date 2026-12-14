@@ -2,6 +2,7 @@
 // Vectors are heliocentric J2000 ecliptic, in AU (the same frame as src/kepler.js).
 import * as Astronomy from 'astronomy-engine';
 import { cometState } from './kepler.js';
+import { lightPiece } from './lightcurves.js';
 
 export const KM_PER_AU = Astronomy.KM_PER_AU;
 const EQJ_TO_ECL = Astronomy.Rotation_EQJ_ECL();
@@ -77,9 +78,15 @@ export function cometAt(comet, ms, earth = planetPos('Earth', ms)) {
   const toEarth = sub(s.pos, earth);
   const delta = len(toEarth);
   const speedKms = (len(s.vel) * KM_PER_AU) / 86400;
+  // An observed light curve (src/lightcurves.js) beats JPL's M1/K1 where there is one.
+  // Inside about 0.05 AU of the Sun (sungrazers like Lovejoy 2011) neither formula holds: the
+  // comet was only seen by spacecraft there, so its brightness is shown as unknown.
+  const lp = lightPiece(comet.id, jd - el.tp);
+  const mag = s.r < 0.05 ? null : lp
+    ? cometMagnitude(lp.H, lp.K, lp.lag ? cometState(el, jd - lp.lag).r : s.r, delta)
+    : cometMagnitude(comet.M1, comet.K1, s.r, delta);
   return {
-    el, pos: s.pos, vel: s.vel, r: s.r, delta, speedKms,
-    mag: cometMagnitude(comet.M1, comet.K1, s.r, delta),
+    el, pos: s.pos, vel: s.vel, r: s.r, delta, speedKms, mag, magSource: lp ? 'observed' : 'jpl',
     inSpan: inDataSpan(comet, jd),
   };
 }
