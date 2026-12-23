@@ -2,7 +2,9 @@
 
 # ☄️ Comet Tracker
 
-**[Open the live site → sol-comet-tracker.netlify.app](https://sol-comet-tracker.netlify.app)**
+**[Open the live site → sol-comet-tracker.pages.dev](https://sol-comet-tracker.pages.dev)**
+
+Also at [sol-comet-tracker.netlify.app](https://sol-comet-tracker.netlify.app), which can be a version behind.
 
 [![CI](https://github.com/celticwebdesign/Comet-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/celticwebdesign/Comet-Tracker/actions/workflows/ci.yml)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/df748eed-4e74-4781-a182-406c9ad0e0e6/deploy-status)](https://app.netlify.com/projects/sol-comet-tracker/deploys)
@@ -34,7 +36,7 @@ Sister project of **[Sol Eclipse Tracker](https://github.com/celticwebdesign/Sol
 - **Bright around now.** Each catalogue build adds the comets predicted to be brightest over the next two years, counting only times when they are well away from the Sun in our sky.
 - **Meteor showers and the comets that make them.** Eleven major showers, from the Quadrantids to the Ursids, each linked to its parent: Halley's dust makes two of them, Swift–Tuttle the Perseids, Tempel–Tuttle the Leonids, and two asteroids make the Quadrantids and Geminids. Pick one to watch Earth run through the dust stream where its orbit crosses the parent's. A banner shows which shower Earth is passing through, at any date. Each shower is also worked out from the parent's orbit alone, and the page says where that matches the real shower and where the dust has drifted.
 - **Your sky tonight.** Choose a place (by browser location or latitude/longitude; kept in your browser only, never sent anywhere or put in links). Get an all-sky chart with stars, constellations, planets, the Moon, comets with their tails and active meteor radiants, plus a list of the comets and showers worth looking for that night: best time, how high, which direction, which constellation, and the Moon's interference.
-- **Comet Finder.** A separate page for phones, [`/point.html`](https://sol-comet-tracker.netlify.app/point.html): point the camera at the sky and see where each comet is right now, with an arrow to the one you choose. Most comets are far too faint to see, and it says so; stars, planets and the Moon are drawn too, so you can line the view up with something real.
+- **Comet Finder.** A separate page for phones, [`/point.html`](https://sol-comet-tracker.pages.dev/point.html): point the camera at the sky and see where each comet is right now, with an arrow to the one you choose. Most comets are far too faint to see, and it says so; stars, planets and the Moon are drawn too, so you can line the view up with something real.
 - **Facts at any moment.** Distance from the Sun and Earth, speed, brightness (naked eye, binoculars or telescope; from observed light curves for the famous past comets), angle from the Sun in our sky, perihelion and period.
 - **Time machine.** Play, reverse, real time up to 10 years a second, jump to the previous or next perihelion, or type any date. Share any moment with a link such as `?t=1986-02-09T11:00Z&c=1P`.
 
@@ -54,7 +56,7 @@ npm run check:sky         # "Your sky tonight": alt/az, comet directions and nig
 npm run build:catalogue   # re-fetch public/data/comets.json from JPL (needs internet)
 ```
 
-No accounts or API keys needed. It's a static site: deploy `dist/` anywhere. `netlify.toml` is included.
+No accounts or API keys needed. It's a static site: deploy `dist/` anywhere. Cloudflare Pages redeploys the live site on every push to `main` (build command `npm run build`, output directory `dist`, `NODE_VERSION` 22.23.4). `netlify.toml` is included for Netlify, which is deployed by hand.
 
 The camera and compass only work on a secure (https) page, so try Comet Finder on a phone from the deployed site. On a computer it shows the same sky, and you drag to look round.
 
