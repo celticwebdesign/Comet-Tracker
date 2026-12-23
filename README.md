@@ -4,10 +4,7 @@
 
 **[Open the live site → sol-comet-tracker.pages.dev](https://sol-comet-tracker.pages.dev)**
 
-Also at [sol-comet-tracker.netlify.app](https://sol-comet-tracker.netlify.app), which can be a version behind.
-
 [![CI](https://github.com/celticwebdesign/Comet-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/celticwebdesign/Comet-Tracker/actions/workflows/ci.yml)
-[![Netlify Status](https://api.netlify.com/api/v1/badges/df748eed-4e74-4781-a182-406c9ad0e0e6/deploy-status)](https://app.netlify.com/projects/sol-comet-tracker/deploys)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Built with Three.js](https://img.shields.io/badge/built%20with-three.js-black.svg)](https://threejs.org)
 [![Orbits from JPL](https://img.shields.io/badge/orbits-JPL%20Horizons-1f6feb.svg)](https://ssd.jpl.nasa.gov/horizons/)
@@ -16,7 +13,7 @@ Also at [sol-comet-tracker.netlify.app](https://sol-comet-tracker.netlify.app), 
 
 *Comets spend most of their lives in the dark. This shows you the few months when they don't.*
 
-<a href="https://sol-comet-tracker.netlify.app/?t=1986-03-20T00:00Z&c=1P"><img src="docs/images/hero.jpg" alt="Comet Tracker on 20 March 1986: Halley's Comet just past perihelion, with its gas and dust tails pointing away from the Sun, its orbit coloured above and below Earth's orbital plane, and a panel of facts" width="900"></a>
+<a href="https://sol-comet-tracker.pages.dev/?t=1986-03-20T00:00Z&c=1P"><img src="docs/images/hero.jpg" alt="Comet Tracker on 20 March 1986: Halley's Comet just past perihelion, with its gas and dust tails pointing away from the Sun, its orbit coloured above and below Earth's orbital plane, and a panel of facts" width="900"></a>
 
 A free, open-source comet simulator that runs in your browser. Scrub through time, from Halley's 1607 return to its 2134 one, and see where every comet is, how fast it's going and how bright it should look from Earth, then where to look for it in your own sky tonight.
 
@@ -56,7 +53,7 @@ npm run check:sky         # "Your sky tonight": alt/az, comet directions and nig
 npm run build:catalogue   # re-fetch public/data/comets.json from JPL (needs internet)
 ```
 
-No accounts or API keys needed. It's a static site: deploy `dist/` anywhere. Cloudflare Pages redeploys the live site on every push to `main` (build command `npm run build`, output directory `dist`, `NODE_VERSION` 22.23.4). `netlify.toml` is included for Netlify, which is deployed by hand.
+No accounts or API keys needed. It's a static site: deploy `dist/` anywhere. Cloudflare Pages redeploys the live site on every push to `main` (build command `npm run build`, output directory `dist`, `NODE_VERSION` 22.23.4). Cache headers are in `public/_headers`.
 
 The camera and compass only work on a secure (https) page, so try Comet Finder on a phone from the deployed site. On a computer it shows the same sky, and you drag to look round.
 
