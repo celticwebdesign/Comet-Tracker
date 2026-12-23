@@ -9,6 +9,7 @@ import { planetPos, PLANETS, shortName } from './sky.js';
 import { SHOWERS } from './showers.js';
 import { activeAt } from './showerui.js';
 import * as P from './pointing.js';
+import './night.js';
 
 const $ = (id) => document.getElementById(id);
 const PLACE_KEY = 'comet-tracker-location'; // the same place as "Your sky tonight"

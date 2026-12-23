@@ -1,0 +1,11 @@
+/* Red night mode: a red sheet over everything (3D view, charts, camera) lets only red light
+   through, so the screen spoils your night vision less. night.js switches it on. */
+html.night::after { content: ''; position: fixed; inset: 0; z-index: 1000; background: #f00; mix-blend-mode: multiply; pointer-events: none; }
+/* Only the red part of a colour survives, so blues would nearly vanish: turn them to greys first. */
+html.night canvas { filter: grayscale(1); }
+html.night #video { filter: grayscale(1) brightness(0.45); }
+html.night { --muted: #cfcfcf; --line: #4a2a34; --above: #c8c8c8; --below: #8a8a8a; --ion: #c0c0c0; }
+html.night .label-ring { color: #a8a8a8; }
+/* No large bright areas. */
+html.night .btn.primary { background: #3a1a1a; color: #fff; border: 1px solid #a05050; }
+html.night .night-btn { border-color: #ff8a8a; }

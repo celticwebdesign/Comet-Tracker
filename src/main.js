@@ -4,6 +4,7 @@ import { formatDate, toIsoLike, parseIsoLike, yearOf } from './dates.js';
 import { planetPos, jdToMs, msToJD } from './sky.js';
 import { ShowerUI } from './showerui.js';
 import { SkyCard } from './skyui.js';
+import './night.js';
 
 const $ = (id) => document.getElementById(id);
 const DAY = 86400e3;

@@ -13,7 +13,9 @@
   <meta property="og:description" content="Follow comets through the solar system in 3D, and watch Earth run through their dust as meteor showers." />
   <meta property="og:url" content="https://sol-comet-tracker.pages.dev/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 28 L20 10' stroke='%2379b8ff' stroke-width='3' stroke-linecap='round' opacity='.7'/%3E%3Cpath d='M8 30 L22 13' stroke='%23ffe7b0' stroke-width='2' stroke-linecap='round' opacity='.6'/%3E%3Ccircle cx='23' cy='9' r='6' fill='%23e8f6ff'/%3E%3C/svg%3E" />
+  <script>try { if (localStorage.getItem('comet-tracker-night') === '1') document.documentElement.classList.add('night'); } catch { /* storage blocked */ }</script>
   <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/night.css" />
 </head>
 <body>
   <header class="top">
@@ -26,6 +28,7 @@
       <div id="local" class="local">—</div>
     </div>
     <a class="point-link" href="/point.html">Find comets with your phone camera</a>
+    <button class="night-btn" type="button" aria-label="Red night mode" aria-pressed="false" title="Red screen, to protect your night vision">🔴 Night</button>
     <button id="banner" class="banner" type="button" hidden></button>
   </header>
 
