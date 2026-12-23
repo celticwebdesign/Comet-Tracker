@@ -16,5 +16,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:kepler
+      - run: npm run test:pointing
       - run: npm run check:showers
       - run: npm run build

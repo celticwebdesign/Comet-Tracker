@@ -90,3 +90,11 @@ export function cometAt(comet, ms, earth = planetPos('Earth', ms)) {
     inSpan: inDataSpan(comet, jd),
   };
 }
+
+/** "C/2020 F3 (NEOWISE)" → "NEOWISE", "1P/Halley" → "Halley". */
+export function shortName(name) {
+  const paren = /\(([^)]+)\)/.exec(name);
+  if (paren) return paren[1];
+  const slash = name.indexOf('/');
+  return slash >= 0 ? name.slice(slash + 1) : name;
+}

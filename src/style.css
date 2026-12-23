@@ -19,7 +19,10 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: 
 a { color: var(--accent); }
 button, select, input { font: inherit; color: var(--text); background: #121a2c; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
 button { cursor: pointer; }
-button:hover { border-color: #33476f; background: #17223a; }
+.button, .point-link { display: inline-block; color: var(--text); background: #121a2c; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; text-decoration: none; }
+.button[hidden] { display: none; }
+.point-link { border-color: #5a4a22; color: var(--accent); }
+.button:hover, .point-link:hover, button:hover { border-color: #33476f; background: #17223a; }
 button.primary { background: #2b3f6b; border-color: #3f5a92; min-width: 42px; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 

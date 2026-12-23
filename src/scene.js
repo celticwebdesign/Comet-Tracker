@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { orbitAxes, orbitPoints } from './kepler.js';
-import { PLANETS, PLANET_PERIOD_DAYS, planetPos, cometAt, msToJD } from './sky.js';
+import { PLANETS, PLANET_PERIOD_DAYS, planetPos, cometAt, msToJD, shortName } from './sky.js';
 
 const toThree = (p) => new THREE.Vector3(p[0], p[2], -p[1]);
 const ABOVE = new THREE.Color('#7fe0ff');
@@ -422,12 +422,4 @@ export class Scene3D {
   }
 }
 
-/** "C/2020 F3 (NEOWISE)" → "NEOWISE", "1P/Halley" → "Halley". */
-export function shortName(name) {
-  const paren = /\(([^)]+)\)/.exec(name);
-  if (paren) return paren[1];
-  const slash = name.indexOf('/');
-  return slash >= 0 ? name.slice(slash + 1) : name;
-}
-
-export { msToJD };
+export { msToJD, shortName };

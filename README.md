@@ -34,6 +34,7 @@ Sister project of **[Sol Eclipse Tracker](https://github.com/celticwebdesign/Sol
 - **Bright around now.** Each catalogue build adds the comets predicted to be brightest over the next two years, counting only times when they are well away from the Sun in our sky.
 - **Meteor showers and the comets that make them.** Eleven major showers, from the Quadrantids to the Ursids, each linked to its parent: Halley's dust makes two of them, Swift–Tuttle the Perseids, Tempel–Tuttle the Leonids, and two asteroids make the Quadrantids and Geminids. Pick one to watch Earth run through the dust stream where its orbit crosses the parent's. A banner shows which shower Earth is passing through, at any date. Each shower is also worked out from the parent's orbit alone, and the page says where that matches the real shower and where the dust has drifted.
 - **Your sky tonight.** Choose a place (by browser location or latitude/longitude; kept in your browser only, never sent anywhere or put in links). Get an all-sky chart with stars, constellations, planets, the Moon, comets with their tails and active meteor radiants, plus a list of the comets and showers worth looking for that night: best time, how high, which direction, which constellation, and the Moon's interference.
+- **Comet Finder.** A separate page for phones, [`/point.html`](https://sol-comet-tracker.netlify.app/point.html): point the camera at the sky and see where each comet is right now, with an arrow to the one you choose. Most comets are far too faint to see, and it says so; stars, planets and the Moon are drawn too, so you can line the view up with something real.
 - **Facts at any moment.** Distance from the Sun and Earth, speed, brightness (naked eye, binoculars or telescope; from observed light curves for the famous past comets), angle from the Sun in our sky, perihelion and period.
 - **Time machine.** Play, reverse, real time up to 10 years a second, jump to the previous or next perihelion, or type any date. Share any moment with a link such as `?t=1986-02-09T11:00Z&c=1P`.
 
@@ -46,6 +47,7 @@ npm install
 npm run dev               # local dev server
 npm run build             # production build into dist/
 npm run test:kepler       # orbit solver vs the classical Kepler equations
+npm run test:pointing     # phone pointing maths for the camera view
 npm run check:showers     # meteor showers from their parents' orbits vs observed showers
 npm run check:comets      # site positions vs JPL Horizons (needs internet)
 npm run check:sky         # "Your sky tonight": alt/az, comet directions and night times (needs internet once)
@@ -53,6 +55,8 @@ npm run build:catalogue   # re-fetch public/data/comets.json from JPL (needs int
 ```
 
 No accounts or API keys needed. It's a static site: deploy `dist/` anywhere. `netlify.toml` is included.
+
+The camera and compass only work on a secure (https) page, so try Comet Finder on a phone from the deployed site. On a computer it shows the same sky, and you drag to look round.
 
 ## How accurate is it?
 
@@ -81,6 +85,8 @@ The Taurids and Orionids match their parents' present orbits only roughly (peak 
 
 `npm run check:sky` checks the "Your sky tonight" maths: altitude and azimuth match Astronomy Engine exactly for the Sun, Moon, planets and stars; comet directions match JPL Horizons to within 1′ (Halley, NEOWISE, Hyakutake, 46P, 3I); sunset and darkness times match to the minute, including the midnight Sun and polar night.
 
+`npm run test:pointing` checks the camera view's maths, including a simulated iPhone with a shaky compass. Comet directions are far better than a phone can point: compasses are often 5–15° out, and read magnetic north. Use **Adjust** in the camera view to line the labels up with the Moon, a planet or a bright star.
+
 Known simplifications: outside the years fetched for each comet, positions are a two-body estimate (the page says so). Brightness uses the standard comet formula, m = H + 5 log Δ + K log r. For the famous past comets (Hale–Bopp, Hyakutake, McNaught, Lovejoy 2011, NEOWISE, ZTF, Tsuchinshan–ATLAS) H and K come from observed light curves in [Seiichi Yoshida's Comet Catalog](http://www.aerith.net/comet/catalog/), fitted piece by piece through each apparition (`src/lightcurves.js`). JPL's M1/K1 put NEOWISE at magnitude 6 in early July 2020 and Hale–Bopp at 5 at its peak; the observed curves give about 1 and −0.7, as seen. Other comets use JPL's M1/K1 and can be wrong by a magnitude or more: comets are unpredictable. Within 0.05 AU of the Sun brightness is shown as unknown. Tail lengths are illustrative.
 
 ## How it works
@@ -95,6 +101,8 @@ Known simplifications: outside the years fetched for each comet, positions are a
 | `src/showerui.js` | Showers card, "passing through" banner, dust stream in 3D |
 | `src/localsky.js` | The sky from one place: alt/az, darkness, best times, Moon, meteor rates |
 | `src/skyui.js` | "Your sky tonight" card: place, all-sky chart, tonight's list |
+| `src/point.js`, `point.html` | Comet Finder: the camera view, comet list and lining up |
+| `src/pointing.js` | Phone tilt and compass → where the camera looks → screen positions |
 | `src/scene.js` | Three.js scene; orbits, tails, labels and camera views |
 | `src/main.js` | Time controls, links, facts panel and comet list |
 | `src/dates.js` | Calendar helpers (Julian before 1582), shared with Sol Eclipse Tracker |

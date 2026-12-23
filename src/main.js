@@ -78,6 +78,9 @@ function select(id, { jump = false } = {}) {
   $('c-story').textContent = c.story ?? (c.now
     ? `Predicted to be at its brightest around ${formatDate(Date.parse(c.now.peakDate))}, at about magnitude ${c.now.peakMag} (estimate from JPL's brightness parameters; comets often do better or worse than predicted).`
     : '');
+  // The camera page has comets only, and Lovejoy broke up in 2011.
+  $('btn-point').hidden = c.kind === 'asteroid' || id === 'Lovejoy';
+  $('btn-point').href = `/point.html?c=${encodeURIComponent(id)}`;
   // Meteor showers from this comet's dust (set here, not in renderInfo, which redraws constantly).
   const list = showers ? showers.showersOf(id) : [];
   const box = $('c-showers');

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Comet Finder – point your phone at a comet</title>
+  <meta name="description" content="Point your phone's camera at the sky and see where each comet is right now, with an arrow to guide you to the one you pick." />
+  <meta name="theme-color" content="#05070d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="canonical" href="https://sol-comet-tracker.netlify.app/point.html" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 28 L20 10' stroke='%2379b8ff' stroke-width='3' stroke-linecap='round' opacity='.7'/%3E%3Cpath d='M8 30 L22 13' stroke='%23ffe7b0' stroke-width='2' stroke-linecap='round' opacity='.6'/%3E%3Ccircle cx='23' cy='9' r='6' fill='%23e8f6ff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/point.css" />
+</head>
+<body>
+  <!-- Camera view: live video with the sky drawn over it -->
+  <section id="cam" hidden>
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="overlay" aria-label="The sky where you are pointing, with comets, stars, planets and the Moon labelled"></canvas>
+    <div class="hud top">
+      <button id="cam-back" class="chip" type="button">‹ List</button>
+      <span id="aim" class="chip aim"></span>
+      <button id="cam-adjust" class="chip" type="button">Adjust</button>
+    </div>
+    <div id="cam-panel" class="hud bottom panel">
+      <label class="track">Track <select id="target"></select></label>
+      <div id="cam-card"></div>
+    </div>
+    <div id="adjust" class="hud adjust panel" hidden>
+      <p>Labels off? Put the ring over something you can really see, then tap its name:</p>
+      <div id="align" class="align"></div>
+      <label>Turn the labels <output id="nudge-out"></output>
+        <input id="nudge" type="range" min="-60" max="60" step="1" /></label>
+      <label>Zoom, if labels drift near the edges <output id="fov-out"></output>
+        <input id="fov" type="range" min="40" max="90" step="1" /></label>
+      <div class="end">
+        <label class="check"><input id="show-stars" type="checkbox" /> Stars and constellations</label>
+        <button id="adjust-done" class="btn" type="button">Done</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="main">
+    <header>
+      <h1>Comet Finder</h1>
+      <a href="/">Comet Tracker ›</a>
+    </header>
+
+    <section class="panel">
+      <button id="start" class="btn primary" type="button">Point at the sky</button>
+      <p class="small">Uses your camera, compass and location. Nothing leaves your phone.</p>
+      <p id="msg" class="msg" role="status"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Comets now</h2>
+      <p id="now-note" class="small">Loading comet orbits…</p>
+      <ul id="now-list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Your place</h2>
+      <p id="place-now" class="small"></p>
+      <div class="row">
+        <button id="gps" class="btn" type="button">Use my location</button>
+        <form id="place-form" class="row">
+          <label>Lat <input id="lat" placeholder="50.26" aria-label="Latitude, north positive" /></label>
+          <label>Lon <input id="lon" placeholder="-5.05" aria-label="Longitude, east positive" /></label>
+          <button class="btn" type="submit">Set</button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="small">
+      Orbits: <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>. Planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>.
+      Stars: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> © 2015 Olaf Frohn (BSD licence).
+      Never look at the Sun through binoculars or a telescope.
+    </footer>
+  </main>
+
+  <script type="module" src="/src/point.js"></script>
+</body>
+</html>

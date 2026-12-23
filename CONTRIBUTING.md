@@ -20,6 +20,8 @@ npm run dev
 - If you change the "Your sky tonight" maths (`src/localsky.js`), run `npm run check:sky`. It
   compares altitudes, comet directions and night times with Astronomy Engine and JPL Horizons
   (needs internet the first time). `npm run build:stars` rebuilds the star data from d3-celestial.
+- If you change the camera view's pointing maths (`src/pointing.js`), run `npm run test:pointing`,
+  and try it on a real phone if you can.
 - Comet brightness: the famous past comets use observed light curves in `src/lightcurves.js`
   (Seiichi Yoshida's Comet Catalog). Give the source for any new or changed curve.
 - `npm run build` must succeed.

@@ -2,10 +2,9 @@
 // all-sky chart for the moment shown and a list of the comets and meteor showers worth looking
 // for that night, with the best time and direction for each.
 import { skyFrame, cometInSky, nightAround, track, moonTonight, compass, constellationAt, meteorRate } from './localsky.js';
-import { planetPos, PLANETS } from './sky.js';
+import { planetPos, PLANETS, shortName } from './sky.js';
 import { SHOWERS } from './showers.js';
 import { activeAt } from './showerui.js';
-import { shortName } from './scene.js';
 
 const KEY = 'comet-tracker-location';
 const $ = (id) => document.getElementById(id);
