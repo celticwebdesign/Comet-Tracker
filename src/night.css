@@ -9,3 +9,5 @@ html.night .label-ring { color: #a8a8a8; }
 /* No large bright areas. */
 html.night .btn.primary { background: #3a1a1a; color: #fff; border: 1px solid #a05050; }
 html.night .night-btn { border-color: #ff8a8a; }
+/* The scrollbar is drawn outside the page, so the red sheet doesn't cover it. */
+html.night { scrollbar-color: #a00000 #0a0000; }
